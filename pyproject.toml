@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "migration-gate"
+version = "0.1.0"
+description = "Deterministic database-migration safety gate: expand/contract phases, lock risk, old-code compatibility, reversibility and a safer split plan. Offline, never executes SQL."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Manas Jena" }]
+keywords = ["database", "migrations", "postgres", "mysql", "ci", "expand-contract", "rollback"]
+
+[project.scripts]
+migration-gate = "migration_gate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/jenam977-dot/migration-gate"
+
+[tool.setuptools.packages.find]
+where = ["src"]
