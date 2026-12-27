@@ -19,6 +19,18 @@ Migration Gate classifies every statement by **phase** (expand / migrate / contr
 
 ## Example
 
+Sample output (`migration-gate scan examples/bad.sql`, trimmed):
+
+```text
+Migration Gate: BLOCK  score 0/100 (F)  reversibility 0/100  statements 9  phases {'expand': 4, 'contract': 3, 'migrate': 1, 'danger': 3}
+[CRITICAL] MG002 DROP COLUMN breaks old code (examples/bad.sql:4) phase=contract lock=high
+           Old instances still selecting/writing this column will error the moment it disappears.
+           Fix: Stop using it in code first, soak one full release, then drop (expand/contract).
+[CRITICAL] MG011 DELETE without WHERE (examples/bad.sql:8) phase=danger lock=high
+           Deletes every row in the table.
+           Fix: Add a precise WHERE, batch it, and snapshot first.
+```
+
 `examples/bad.sql` (add NOT NULL + rename + drop + unique index + FK + unbounded update + delete-all + drop table + disable RLS in one release) → **BLOCK**, with a split plan. `examples/good.sql` (nullable add, `CREATE INDEX CONCURRENTLY`, FK `NOT VALID`, lock/statement timeouts) → **PASS 100/100**.
 
 ## Rules
@@ -46,3 +58,17 @@ Output: table / JSON / Markdown / self-contained HTML. Exit codes: `0` pass, `1`
 Static analysis of SQL text (Postgres-flavoured, generic SQL understood). It cannot know your table sizes, engine version quirks, or whether a backfill already ran — treat REVIEW findings as "prove it", not "guilty". ORM-generated migrations (Django/Alembic/Rails/Prisma) should be scanned via their generated SQL (`sqlmigrate`, `--sql`, `db:migrate` SQL logs) until native parsers land.
 
 MIT © Manas Jena. Feedback especially welcome: what confused you in the first five minutes, and which rule cried wolf on your real migrations?
+
+## Contributing
+
+Issues and pull requests are welcome. Please include a minimal reproduction
+(input file or scenario) for bugs, and a failing test for behaviour changes.
+
+```bash
+pip install -e . pytest
+python -m pytest -q
+```
+
+Keep changes small and deterministic: no network calls in tests, no new
+runtime dependencies without discussion, and never print secret values in
+reports or test output.
