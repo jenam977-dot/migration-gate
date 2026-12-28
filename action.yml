@@ -1,0 +1,62 @@
+name: Migration Gate
+description: Block dangerous database migrations in CI — locks, drops, missing rollbacks.
+author: Manas Jena
+branding:
+  icon: database
+  color: yellow
+inputs:
+  paths:
+    description: SQL migration files or directory to scan (space-separated)
+    required: true
+  fail-on:
+    description: "Fail the job if any finding is at least this severe: low, medium, high or critical"
+    required: false
+    default: "high"
+  min-score:
+    description: Fail the job if the score (0-100) is below this
+    required: false
+    default: "0"
+  require-rollback:
+    description: "Require a .down.sql / rollback partner per migration: true or false"
+    required: false
+    default: "false"
+  format:
+    description: "Report format: table, json, markdown or html"
+    required: false
+    default: "table"
+  version:
+    description: migration-gate version to install from PyPI (empty = latest)
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install Migration Gate
+      shell: bash
+      env:
+        MG_VERSION: ${{ inputs.version }}
+      run: |
+        if [ -n "$MG_VERSION" ]; then
+          pip install "migration-gate==$MG_VERSION"
+        else
+          pip install migration-gate
+        fi
+    - name: Scan migrations
+      shell: bash
+      env:
+        MG_PATHS: ${{ inputs.paths }}
+        MG_FAIL_ON: ${{ inputs.fail-on }}
+        MG_MIN_SCORE: ${{ inputs.min-score }}
+        MG_REQUIRE_ROLLBACK: ${{ inputs.require-rollback }}
+        MG_FORMAT: ${{ inputs.format }}
+      run: |
+        # Paths are split on whitespace; file names with spaces are not supported.
+        read -r -a paths <<< "$MG_PATHS"
+        args=(scan "${paths[@]}" --fail-on "$MG_FAIL_ON" --min-score "$MG_MIN_SCORE" --format "$MG_FORMAT")
+        if [ "$MG_REQUIRE_ROLLBACK" = "true" ]; then
+          args+=(--require-rollback)
+        fi
+        migration-gate "${args[@]}"

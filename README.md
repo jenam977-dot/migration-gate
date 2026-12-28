@@ -4,6 +4,19 @@
 
 Disclosure: I built this tool. It is deterministic, zero-dependency, offline, and **never connects to a database or executes SQL** — it reads migration files and judges them the way a senior reviewer would before a rolling deploy.
 
+As a GitHub Action:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: jenam977-dot/migration-gate@v0.2.0
+  with:
+    paths: migrations/
+    fail-on: high
+    require-rollback: "true"
+```
+
+Or directly:
+
 ```bash
 pip install migration-gate
 migration-gate scan migrations/

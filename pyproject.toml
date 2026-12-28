@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "migration-gate"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic database-migration safety gate: expand/contract phases, lock risk, old-code compatibility, reversibility and a safer split plan. Offline, never executes SQL."
 readme = "README.md"
 requires-python = ">=3.10"
